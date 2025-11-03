@@ -2,16 +2,25 @@
 
 ![](./assets/hrm.png)
 
-Reasoning, the process of devising and executing complex goal-oriented action sequences, remains a critical challenge in AI.
-Current large language models (LLMs) primarily employ Chain-of-Thought (CoT) techniques, which suffer from brittle task decomposition, extensive data requirements, and high latency. Inspired by the hierarchical and multi-timescale processing in the human brain, we propose the Hierarchical Reasoning Model (HRM), a novel recurrent architecture that attains significant computational depth while maintaining both training stability and efficiency.
-HRM executes sequential reasoning tasks in a single forward pass without explicit supervision of the intermediate process, through two interdependent recurrent modules: a high-level module responsible for slow, abstract planning, and a low-level module handling rapid, detailed computations. With only 27 million parameters, HRM achieves exceptional performance on complex reasoning tasks using only 1000 training samples. The model operates without pre-training or CoT data, yet achieves nearly perfect performance on challenging tasks including complex Sudoku puzzles and optimal path finding in large mazes.
-Furthermore, HRM outperforms much larger models with significantly longer context windows on the Abstraction and Reasoning Corpus (ARC), a key benchmark for measuring artificial general intelligence capabilities.
-These results underscore HRM’s potential as a transformative advancement toward universal computation and general-purpose reasoning systems.
+# 🧠 Hierarchical Reasoning Model (HRM)
 
-**Join our Discord Community: [https://discord.gg/sapient](https://discord.gg/sapient)**
+## Overview
 
+**Hierarchical Reasoning Model** is a groundbreaking recurrent architecture that achieves significant computational depth while maintaining training stability and efficiency. Inspired by the hierarchical and multi-timescale processing in the human brain, HRM executes complex reasoning tasks in a single forward pass without explicit supervision of intermediate processes.
 
-## Quick Start Guide 🚀
+### 🌟 Key Achievements
+- **27M parameters** - Compact yet powerful
+- **1000 training samples** - Minimal data requirements
+- **Single forward pass** - No Chain-of-Thought needed
+- **State-of-the-art performance** on complex reasoning tasks
+
+### 🎯 Performance Highlights
+- **Sudoku**: Nearly perfect performance on complex 9×9 puzzles
+- **Maze solving**: Optimal path finding in large 30×30 mazes  
+- **ARC benchmark**: Outperforms much larger models with longer context windows
+- **Zero pre-training**: No pre-training or CoT data required
+
+## 🚀 Quick Start Guide
 
 ### Prerequisites ⚙️
 
@@ -35,61 +44,52 @@ pip3 install torch torchvision torchaudio --index-url $PYTORCH_INDEX_URL
 pip3 install packaging ninja wheel setuptools setuptools-scm
 ```
 
-Then install FlashAttention. For Hopper GPUs, install FlashAttention 3
+### FlashAttention Installation
 
+For **Hopper GPUs**, install FlashAttention 3:
 ```bash
 git clone git@github.com:Dao-AILab/flash-attention.git
 cd flash-attention/hopper
 python setup.py install
 ```
 
-For Ampere or earlier GPUs, install FlashAttention 2
+For **Ampere or earlier GPUs**, install FlashAttention 2
 
-```bash
-pip3 install flash-attn
-```
-
-## Install Python Dependencies 🐍
+### Python Dependencies 🐍
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## W&B Integration 📈
+### W&B Integration 📈
 
-This project uses [Weights & Biases](https://wandb.ai/) for experiment tracking and metric visualization. Ensure you're logged in:
+This project uses Weights & Biases for experiment tracking and metric visualization. Ensure you're logged in:
 
-```bash
-wandb login
-```
-
-## Run Experiments
-
-### Quick Demo: Sudoku Solver 💻🗲
+## 🎯 Demo: Sudoku Solver
 
 Train a master-level Sudoku AI capable of solving extremely difficult puzzles on a modern laptop GPU. 🧩
 
 ```bash
 # Download and build Sudoku dataset
-python dataset/build_sudoku_dataset.py --output-dir data/sudoku-extreme-1k-aug-1000  --subsample-size 1000 --num-aug 1000
+python dataset/build_sudoku_dataset.py --output-dir data/sudoku-extreme-1k-aug-1000 --subsample-size 1000 --num-aug 1000
 
 # Start training (single GPU, smaller batch size)
 OMP_NUM_THREADS=8 python pretrain.py data_path=data/sudoku-extreme-1k-aug-1000 epochs=20000 eval_interval=2000 global_batch_size=384 lr=7e-5 puzzle_emb_lr=7e-5 weight_decay=1.0 puzzle_emb_weight_decay=1.0
 ```
 
-Runtime: ~10 hours on a RTX 4070 laptop GPU
+**Runtime**: ~10 hours on RTX 4070 laptop GPU
 
-## Trained Checkpoints 🚧
+## 📊 Available Checkpoints
 
- - [ARC-AGI-2](https://huggingface.co/sapientinc/HRM-checkpoint-ARC-2)
- - [Sudoku 9x9 Extreme (1000 examples)](https://huggingface.co/sapientinc/HRM-checkpoint-sudoku-extreme)
- - [Maze 30x30 Hard (1000 examples)](https://huggingface.co/sapientinc/HRM-checkpoint-maze-30x30-hard)
+- ✅ **ARC-AGI-2**
+- ✅ **Sudoku 9×9 Extreme** (1000 examples)
+- ✅ **Maze 30×30 Hard** (1000 examples)
 
-To use the checkpoints, see Evaluation section below.
+*To use checkpoints, see Evaluation section below.*
 
-## Full-scale Experiments 🔵
+## 🔬 Full-scale Experiments
 
-Experiments below assume an 8-GPU setup.
+> **Note**: Experiments below assume an 8-GPU setup
 
 ### Dataset Preparation
 
@@ -97,89 +97,84 @@ Experiments below assume an 8-GPU setup.
 # Initialize submodules
 git submodule update --init --recursive
 
-# ARC-1
-python dataset/build_arc_dataset.py  # ARC offical + ConceptARC, 960 examples
-# ARC-2
+# ARC-1 Dataset
+python dataset/build_arc_dataset.py  # ARC official + ConceptARC, 960 examples
+
+# ARC-2 Dataset  
 python dataset/build_arc_dataset.py --dataset-dirs dataset/raw-data/ARC-AGI-2/data --output-dir data/arc-2-aug-1000  # ARC-2 official, 1120 examples
 
-# Sudoku-Extreme
+# Sudoku-Extreme Dataset
 python dataset/build_sudoku_dataset.py  # Full version
-python dataset/build_sudoku_dataset.py --output-dir data/sudoku-extreme-1k-aug-1000  --subsample-size 1000 --num-aug 1000  # 1000 examples
+python dataset/build_sudoku_dataset.py --output-dir data/sudoku-extreme-1k-aug-1000 --subsample-size 1000 --num-aug 1000  # 1000 examples
 
-# Maze
+# Maze Dataset
 python dataset/build_maze_dataset.py  # 1000 examples
 ```
 
-### Dataset Visualization
+### 📈 Dataset Visualization
 
-Explore the puzzles visually:
+Explore puzzles visually:
+1. Open `puzzle_visualizer.html` in your browser
+2. Upload the generated dataset folder from `data/...`
 
-* Open `puzzle_visualizer.html` in your browser.
-* Upload the generated dataset folder located in `data/...`.
+## 🚀 Launch Experiments
 
-## Launch experiments
+### Small-sample (1K) Training
 
-### Small-sample (1K)
-
-ARC-1:
-
+#### ARC-1
 ```bash
-OMP_NUM_THREADS=8 torchrun --nproc-per-node 8 pretrain.py 
+OMP_NUM_THREADS=8 torchrun --nproc-per-node 8 pretrain.py
 ```
+**Runtime**: ~24 hours
 
-*Runtime:* ~24 hours
-
-ARC-2:
-
+#### ARC-2
 ```bash
 OMP_NUM_THREADS=8 torchrun --nproc-per-node 8 pretrain.py data_path=data/arc-2-aug-1000
 ```
+**Runtime**: ~24 hours (checkpoint after 8 hours is often sufficient)
 
-*Runtime:* ~24 hours (checkpoint after 8 hours is often sufficient)
-
-Sudoku Extreme (1k):
-
+#### Sudoku Extreme (1K)
 ```bash
 OMP_NUM_THREADS=8 torchrun --nproc-per-node 8 pretrain.py data_path=data/sudoku-extreme-1k-aug-1000 epochs=20000 eval_interval=2000 lr=1e-4 puzzle_emb_lr=1e-4 weight_decay=1.0 puzzle_emb_weight_decay=1.0
 ```
+**Runtime**: ~10 minutes
 
-*Runtime:* ~10 minutes
-
-Maze 30x30 Hard (1k):
-
+#### Maze 30×30 Hard (1K)
 ```bash
 OMP_NUM_THREADS=8 torchrun --nproc-per-node 8 pretrain.py data_path=data/maze-30x30-hard-1k epochs=20000 eval_interval=2000 lr=1e-4 puzzle_emb_lr=1e-4 weight_decay=1.0 puzzle_emb_weight_decay=1.0
 ```
-
-*Runtime:* ~1 hour
+**Runtime**: ~1 hour
 
 ### Full Sudoku-Hard
-
 ```bash
 OMP_NUM_THREADS=8 torchrun --nproc-per-node 8 pretrain.py data_path=data/sudoku-hard-full epochs=100 eval_interval=10 lr_min_ratio=0.1 global_batch_size=2304 lr=3e-4 puzzle_emb_lr=3e-4 weight_decay=0.1 puzzle_emb_weight_decay=0.1 arch.loss.loss_type=softmax_cross_entropy arch.L_cycles=8 arch.halt_max_steps=8 arch.pos_encodings=learned
 ```
+**Runtime**: ~2 hours
 
-*Runtime:* ~2 hours
-
-## Evaluation
+## 🔍 Evaluation
 
 Evaluate your trained models:
-
-* Check `eval/exact_accuracy` in W&B.
-* For ARC-AGI, follow these additional steps:
+- Check `eval/exact_accuracy` in W&B
+- For ARC-AGI, follow these additional steps:
 
 ```bash
 OMP_NUM_THREADS=8 torchrun --nproc-per-node 8 evaluate.py checkpoint=<CHECKPOINT_PATH>
 ```
 
-* Then use the provided `arc_eval.ipynb` notebook to finalize and inspect your results.
+Then use the provided `arc_eval.ipynb` notebook to finalize and inspect your results.
 
-## Notes
+## ⚠️ Important Notes
 
- - Small-sample learning typically exhibits accuracy variance of around ±2 points.
- - For Sudoku-Extreme (1,000-example dataset), late-stage overfitting may cause numerical instability during training and Q-learning. It is advisable to use early stopping once the training accuracy approaches 100%.
+- Small-sample learning typically exhibits accuracy variance of around ±2 points
+- For Sudoku-Extreme (1,000-example dataset), late-stage overfitting may cause numerical instability during training and Q-learning. Use early stopping once training accuracy approaches 100%
 
-## Citation 📜
+## 🤝 Community
+
+**Join our Discord Community**: https://discord.gg/sapient
+
+## 📜 Citation
+
+If you use HRM in your research, please cite:
 
 ```bibtex
 @misc{wang2025hierarchicalreasoningmodel,
@@ -189,6 +184,11 @@ OMP_NUM_THREADS=8 torchrun --nproc-per-node 8 evaluate.py checkpoint=<CHECKPOINT
       eprint={2506.21734},
       archivePrefix={arXiv},
       primaryClass={cs.AI},
-      url={https://arxiv.org/abs/2506.21734}, 
+      url={https://arxiv.org/abs/2506.21734},
 }
 ```
+
+---
+
+**Repository**: [Musab1khan/HRM](https://github.com/Musab1khan/HRM.git)  
+**Paper**: [arXiv:2506.21734](https://arxiv.org/abs/2506.21734)
